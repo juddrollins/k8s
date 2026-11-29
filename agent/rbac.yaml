@@ -1,0 +1,26 @@
+# Read-only identity for the agent. Bound to the built-in `view` ClusterRole:
+# can get/list/watch most resources and read pod logs, but cannot read Secrets
+# or change anything. Even if the model asks for a write, the API server says no.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-agent
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: k8s-agent
+  namespace: ai-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: k8s-agent-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: k8s-agent
+    namespace: ai-agent
